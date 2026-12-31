@@ -1,0 +1,18 @@
+# Secrets: never commit
+.env
+*.env
+!.env.example
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+# Local outputs
+*.log
+results/*.json
+!results/sample-run.json
+.DS_Store
+.chdb/
+.chdb-fixture/

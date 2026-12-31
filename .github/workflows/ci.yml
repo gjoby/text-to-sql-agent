@@ -1,0 +1,19 @@
+name: tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      # No secrets needed: tests use a small synthetic fixture in embedded ClickHouse (chdb)
+      # and a scripted stand-in for the model.
+      - run: python -m pytest -q
+      - name: Grader self-test (reference SQL must score 10/10)
+        env: { WAREHOUSE: chdb, CHDB_PATH: ./.chdb-fixture }
+        run: python -m tests.fixture && python -m eval.run_eval --oracle

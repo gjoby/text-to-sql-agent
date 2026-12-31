@@ -1,0 +1,23 @@
+[
+  {"id": "q01", "question": "How many trips are in the trips table?",
+   "reference_sql": "SELECT count() AS trips FROM trips"},
+  {"id": "q02", "question": "What was the total revenue, meaning what riders paid in total, for trips picked up in August 2024? Round to 2 decimals.",
+   "reference_sql": "SELECT round(sum(total_amount), 2) AS revenue FROM trips WHERE toYYYYMM(tpep_pickup_datetime) = 202408"},
+  {"id": "q03", "question": "Which pickup borough had the most trips, and how many?",
+   "reference_sql": "SELECT z.Borough AS borough, count() AS trips FROM trips t JOIN zones z ON t.PULocationID = z.LocationID GROUP BY borough ORDER BY trips DESC LIMIT 1"},
+  {"id": "q04", "question": "What are the top 5 pickup zones by number of trips? Give the zone names and counts, busiest first.",
+   "reference_sql": "SELECT z.Zone AS zone, count() AS trips FROM trips t JOIN zones z ON t.PULocationID = z.LocationID GROUP BY zone ORDER BY trips DESC, zone LIMIT 5",
+   "order_matters": true},
+  {"id": "q05", "question": "For credit card trips, what is the average tip as a percentage of the fare? Only count trips with a fare above zero, and round to 2 decimals.",
+   "reference_sql": "SELECT round(avg(tip_amount / fare_amount) * 100, 2) AS avg_tip_pct FROM trips WHERE payment_type = 1 AND fare_amount > 0"},
+  {"id": "q06", "question": "Which hour of the day (0 to 23) has the most pickups, and how many trips start in that hour?",
+   "reference_sql": "SELECT toHour(tpep_pickup_datetime) AS hour, count() AS trips FROM trips GROUP BY hour ORDER BY trips DESC LIMIT 1"},
+  {"id": "q07", "question": "What is the average trip distance in miles on weekends versus weekdays? Round to 2 decimals.",
+   "reference_sql": "SELECT if(toDayOfWeek(tpep_pickup_datetime) IN (6, 7), 'weekend', 'weekday') AS day_type, round(avg(trip_distance), 2) AS avg_miles FROM trips GROUP BY day_type ORDER BY day_type"},
+  {"id": "q08", "question": "How many trips were dropped off at JFK Airport?",
+   "reference_sql": "SELECT count() AS trips FROM trips t JOIN zones z ON t.DOLocationID = z.LocationID WHERE z.Zone = 'JFK Airport'"},
+  {"id": "q09", "question": "Which day in August 2024 had the highest total revenue (what riders paid), and how much? Round to 2 decimals.",
+   "reference_sql": "SELECT toDate(tpep_pickup_datetime) AS day, round(sum(total_amount), 2) AS revenue FROM trips WHERE toYYYYMM(tpep_pickup_datetime) = 202408 GROUP BY day ORDER BY revenue DESC LIMIT 1"},
+  {"id": "q10", "question": "What percentage of trips with a known passenger count had exactly one passenger? Round to 1 decimal.",
+   "reference_sql": "SELECT round(countIf(passenger_count = 1) / count() * 100, 1) AS pct_single FROM trips WHERE passenger_count IS NOT NULL"}
+]
